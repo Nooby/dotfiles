@@ -1,6 +1,9 @@
 [include]
   path = ~/.gitconfig.local
 
+[includeIf "gitdir:~/Projects/src/github.com/GiulianoDiPasquale/**"]
+  path = ~/.gitconfig.pro
+
 [help]
   autocorrect = 1
 
@@ -17,7 +20,8 @@
 [core]
   excludesfile = ~/.gitignore_global
   #hooksPath = ~/.git-templates
-  editor = "nvim --nofork"
+  visual = "mvim --nofork"
+  editor = "vim"
 
 [alias]
   ds = diff --staged      # git ds - diff your staged changes == review before committing.

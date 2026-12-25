@@ -1,19 +1,40 @@
 [user]
-  email = giuliano@dipasquale.dev
-  name = Giuliano Di Pasquale
+    email = dipasqualegiuliano@gmail.com
+    name = Giuliano Di Pasquale
+    signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIB1PZ5CEs4vDDanKmLGL05rMDEcDIEGm+2kjm0AFi5IQ
+
+[core]
+    sshCommand = ssh -o IdentitiesOnly=yes -o IdentityFile=~/.ssh/default_key.pub
+
+[alias]
+    pro-clone = "!f() { GIT_SSH_COMMAND='ssh -o IdentitiesOnly=yes -o IdentityFile=$HOME/.ssh/proSSH.pub' git clone \"$@\"; }; f"
+
+[gpg]
+    format = ssh
+
+[gpg "ssh"]
+    program = "/Applications/1Password.app/Contents/MacOS/op-ssh-sign"
+    allowedSignersFile = "~/.config/git/allowed_signers"
+
+[commit]
+    gpgsign = true
+
+[tag]
+    gpgsign = true
 
 [merge]
-  tool = p4mergetool
+    tool = p4mergetool
 
 [mergetool "p4mergetool"]
-  cmd = /Applications/p4merge.app/Contents/Resources/launchp4merge $PWD/$BASE $PWD/$REMOTE $PWD/$LOCAL $PWD/$MERGED
-  trustExitCode = false
+    cmd = /Applications/p4merge.app/Contents/Resources/launchp4merge $PWD/$BASE $PWD/$REMOTE $PWD/$LOCAL $PWD/$MERGED
+    trustExitCode = false
 
 [mergetool]
-  keepBackup = false
+    keepBackup = false
 
 [diff]
-  tool = p4mergetool
+    tool = p4mergetool
 
 [difftool "p4mergetool"]
-  cmd = /Applications/p4merge.app/Contents/Resources/launchp4merge $LOCAL $REMOTE
+    cmd = /Applications/p4merge.app/Contents/Resources/launchp4merge $LOCAL $REMOTE
+

@@ -18,3 +18,12 @@ source $HOME/.profile
 
 RPROMPT='%~$(git_prompt_info)'
 
+
+# Added by Antigravity
+export PATH="/Users/giuliano/.antigravity/antigravity/bin:$PATH"
+
+# Added by Antigravity IDE
+export PATH="/Users/giuliano/.antigravity-ide/antigravity-ide/bin:$PATH"
+
+# opencode
+export PATH=/Users/giuliano/.opencode/bin:$PATH

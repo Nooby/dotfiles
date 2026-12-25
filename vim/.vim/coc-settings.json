@@ -1,8 +1,32 @@
 {
-	"list.normalMappings": {
-		"t": "action:tabe",
-		"v": "action:vsplit",
-		"s": "action:split"
-  },
-  "snippets.ultisnips.pythonPrompt": false
+    "list.normalMappings": {
+        "t": "action:tabe",
+        "v": "action:vsplit",
+        "s": "action:split"
+    },
+    "snippets.ultisnips.pythonPrompt": false,
+    "suggest.noselect": true,
+    "diagnostic.virtualText": true,
+    "diagnostic.checkCurrentLine": true,
+    "ltex.language": "en-US",
+    "ltex.enabled": [
+        "markdown",
+        "text",
+        "gitcommit",
+        "typst",
+        "tex"
+    ],
+    "ltex.completionEnabled": true,
+    "ltex.additionalRules.enablePickyRules": false,
+
+    "ltex.disabledRules": {
+        "en-US": [
+            "WHITESPACE_RULE",
+            "DASH_RULE",
+        ],
+        "de-DE": [
+            "WHITESPACE_RULE",
+            "DASH_RULE",
+        ]
+    }
 }

@@ -1,5 +1,3 @@
-execute pathogen#infect()
-
 " Vim Plug Definitions {
 call plug#begin('~/.vim/plugged')
 
@@ -42,7 +40,7 @@ Plug 'hashivim/vim-terraform'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 
 " Debuger Integration
-Plug 'puremourning/vimspector', {'do': ':VimspectorInstall delve'}
+" Plug 'puremourning/vimspector', {'do': ':VimspectorInstall delve'}
 
 " syntastic
 Plug 'vim-syntastic/syntastic'
@@ -57,7 +55,6 @@ Plug 'rainglow/vim'
 Plug 'liuchengxu/space-vim-dark'
 " vim-go
 Plug 'fatih/vim-go', { 'tag': '*', 'do': ':GoUpdateBinaries' }
-Plug 'nsf/gocode', { 'tag': '*' }
 " vim-polyglot
 Plug 'sheerun/vim-polyglot'
 " vim-yaml
@@ -80,10 +77,8 @@ Plug 'lifepillar/pgsql.vim'                    " PostgreSQL syntax highlighting
 Plug 'pangloss/vim-javascript'                 " JavaScript syntax highlighting
 Plug 'plasticboy/vim-markdown'                 " Markdown syntax highlighting
 Plug 'JamshedVesuna/vim-markdown-preview'      " Markdown preview
-Plug 'hashivim/vim-terraform'                  " Terraform Completion and FMT
-Plug 'mrk21/yaml-vim'                          " yaml
 Plug 'tpope/vim-cucumber'
-Plug 'dhruvasagar/vim-table-mode'
+" Plug 'dhruvasagar/vim-table-mode'
 " Text Objects
 Plug 'tpope/vim-surround'
 Plug 'vim-scripts/argtextobj.vim'
@@ -93,6 +88,10 @@ Plug 'junegunn/vim-peekaboo'
 Plug 'liuchengxu/vim-which-key'
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'github/copilot.vim'
+Plug 'kaarmu/typst.vim'
+Plug 'voldikss/vim-translator'
+Plug 'mg979/vim-visual-multi'
+
 call plug#end()
 " }
 
@@ -133,7 +132,9 @@ silent! helptags ALL
     set showcmd " Show feedback on leader Key press.
     set timeoutlen=500 " Set the timeout for the Leader Key Combinations to half a second.
     nnoremap <SPACE> <Nop>
-    map <SPACE> <leader>
+    nmap <SPACE> <leader>
+    xmap <SPACE> <leader>
+    omap <SPACE> <leader>
     let g:mapleader = "\<Space>"
     let g:maplocalleader = ','
     nnoremap <silent> <leader>      :<c-u>WhichKey '<Space>'<CR>
@@ -168,8 +169,8 @@ silent! helptags ALL
 
 " Whitespace {
     set nowrap                        " don't wrap lines
-    set tabstop=4                     " a tab is two spaces
-    set shiftwidth=4                  " an autoindent (with <<) is two spaces
+    set tabstop=4                     " a tab is four spaces
+    set shiftwidth=4                  " an autoindent (with <<) is four spaces
     set expandtab                     " use spaces, not tabs
     set list                          " Show invisible characters
     set backspace=indent,eol,start    " backspace through everything in insert mode
@@ -217,15 +218,17 @@ silent! helptags ALL
 " }
 
 " coc.nvim {
-    let g:coc_global_extensions = ['coc-json', 'coc-go', 'coc-solargraph', 'coc-snippets', 'coc-vimlsp', 'coc-swagger', 'coc-lightbulb', 'coc-fzf-preview'] " Solargraph = Ruby Support
+    let g:coc_global_extensions = [
+                \ 'coc-json', 'coc-go', 'coc-pyright', 'coc-solargraph', 'coc-snippets', 
+                \ 'coc-vimlsp', 'coc-swagger', 'coc-lightbulb', 'coc-fzf-preview', 'coc-ltex'] " Solargraph = Ruby Support
 
-    function! s:check_back_space() abort
+    function! CheckBackspace() abort
       let col = col('.') - 1
       return !col || getline('.')[col - 1]  =~# '\s'
     endfunction
 
     " Use <c-space> to trigger completion.
-    inoremap <silent><expr> <c-space> coc#refresh()
+    inoremap <silent><expr> <alt-space> coc#refresh()
 
     " Use tab for trigger completion with characters ahead and navigate
     " NOTE: There's always complete item selected by default, you may want to enable
@@ -237,11 +240,34 @@ silent! helptags ALL
           \ CheckBackspace() ? "\<Tab>" :
           \ coc#refresh()
     inoremap <expr><S-TAB> coc#pum#visible() ? coc#pum#prev(1) : "\<C-h>"
+    let g:copilot_no_tab_map = v:true
+    " imap <silent><script><expr> <C-e> coc#pum#visible() ? coc#pum#cancel() : copilot#Accept("\<C-e>")
+
+    " Make <C-y> to accept the suggestion
+    function! s:accept_suggestion() abort
+        if coc#pum#visible()
+            return coc#pum#confirm()
+        endif
+
+        return copilot#Accept("\<C-y>")
+    endfunction
+
+    " Make <C-e> to dismiss the suggestion
+    function! s:cancel_suggestion() abort
+        if coc#pum#visible()
+            return coc#pum#cancel()
+        endif
+
+        return copilot#Dismiss()
+    endfunction
 
     " Make <CR> to accept selected completion item or notify coc.nvim to format
     " <C-g>u breaks current undo, please make your own choice
-    inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
-                                  \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+    " inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
+    "                               \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+    inoremap <silent><script><expr> <C-y> <SID>accept_suggestion()
+    inoremap <silent><script><expr> <C-e> <SID>cancel_suggestion()
+    inoremap <silent><expr> <CR> "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
 
     " Use `[c` and `]c` to navigate diagnostics
     nmap <silent> [c <Plug>(coc-diagnostic-prev)
@@ -303,12 +329,6 @@ silent! helptags ALL
     " let g:deoplete#enable_at_startup = 1
 " }
 
-" Vim-LSP {
-    let g:lsp_diagnostics_anabled = 1
-    let g:lsp_signs_enabled = 1
-    let g:lsp_diagnostics_echo_cursor = 1
-" }
-
 " Nerdtree {
     let NERDTreeQuitOnOpen=1
     let NERDTreeHijackNetrw = 0
@@ -350,7 +370,7 @@ silent! helptags ALL
         endif
     endfunction
 
-    nmap <leader>j :call GotoJump()<CR>
+    nmap <leader>jl :call GotoJump()<CR>
 " }
 
 " Shortcuts {
@@ -451,9 +471,6 @@ silent! helptags ALL
     " Add the failing test name to the output of :GoTest
     let g:go_test_show_name = 1
 
-    " Run goimports when running gofmt
-    let g:go_fmt_command = "goimports"
-
     let g:syntastic_go_checkers = ['golangci_lint'] ", 'golint', 'govet', 'errcheck']
 
     " au FileType go nmap <buffer> <leader>db :GoDebugBreakpoint<CR>
@@ -505,7 +522,7 @@ silent! helptags ALL
       if empty( line_selected)
         return 0
       endif
-      let pid = split( line_selected )[ 0 ]
+      let pid = split( line_selected )[ 1 ]
       return str2nr( pid )
     endfunction
 
@@ -610,11 +627,12 @@ silent! helptags ALL
 "            \ })
 "      autocmd FileType python setlocal omnifunc=lsp#complete
 "    endif
-    let g:jedi#usages_command = "<leader>c"
-    let g:jedi#goto_command = "gd"
+    let g:jedi#completions_enabled = 0
+    let g:jedi#usages_command = "<leader>cu"
+    let g:jedi#goto_command = ""
     let g:jedi#goto_assignments_command = "<leader>jg"
     let g:jedi#goto_definitions_command = "<leader>jd"
-    let g:jedi#rename_command = "<leader>r"
+    let g:jedi#rename_command = ""
     let g:syntastic_python_checkers = ['mypy', 'flake8', 'pylint'] " ['flake8', 'pylint', 'pyflakes', 'pep8']
     let g:syntastic_python_python_exec = 'python3'
     let g:pymode_indent = 1
@@ -623,16 +641,15 @@ silent! helptags ALL
     let g:pymode_syntax_all = 1
     let g:pymode_syntax_print_as_function = 1
     let g:pymode_lint = 0
-    let g:pymode_rope_completion = 1
+    let g:pymode_rope_completion = 0
     let g:pymode_run = 0
     let g:pymode_breakpoint = 1
-    let g:pymode_breakpoint_bind = "<leader>b"
+    let g:pymode_breakpoint_bind = "<leader>pb"
     au FileType python set expandtab
     au FileType python set shiftwidth=4
     au FileType python set softtabstop=4
     au FileType python set tabstop=4
     autocmd FileType python setlocal foldmethod=indent
-    autocmd BufWritePre *.py silent! execute ':Black'
     autocmd BufWritePre *.py silent! execute ':Isort'
 " }
 
@@ -650,3 +667,18 @@ silent! helptags ALL
     au FileType vim set softtabstop=4
     au FileType vim set tabstop=4
 " }
+"
+" Translator {
+    let g:translator_target_lang = "en"
+    " Echo translation in the cmdline
+    nmap <silent> <Leader>tt <Plug>Translate
+    vmap <silent> <Leader>tt <Plug>TranslateV
+    " Display translation in a window
+    nmap <silent> <Leader>tw <Plug>TranslateW
+    vmap <silent> <Leader>tw <Plug>TranslateWV
+    " Replace the text with translation
+    nmap <silent> <Leader>tr <Plug>TranslateR
+    vmap <silent> <Leader>tr <Plug>TranslateRV
+    " Translate the text in clipboard
+    nmap <silent> <Leader>tx <Plug>TranslateX
+" }}

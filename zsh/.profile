@@ -1,4 +1,5 @@
 export LANG="en_US.UTF-8"
+export TERM=xterm-256color
 export EDITOR=vim
 export VISUAL="mvim --nofork"
 #export VISUAL="nvim-qt"
@@ -10,13 +11,11 @@ export VISUAL="mvim --nofork"
 if [ -n "$BASH_VERSION" ]; then
     # include .bashrc if it exists
     if [ -f "$HOME/.bashrc" ]; then
-        . "$HOME/.bashrc"
+        "$HOME/.bashrc"
     fi
 fi
 
-if [ -f "$HOME/.profile_secret" ]; then
-    . "$HOME/.profile_secret"
-fi
+source "$HOME/.profile_secret"
 
 PATH="$PATH:/usr/sbin:/sbin"
 
@@ -25,8 +24,20 @@ if [ -d "$HOME/bin" ] ; then
     PATH="$HOME/bin:$PATH"
 fi
 
+if [ -d "$HOME/.pkgconfig" ] ; then
+    export PKG_CONFIG_PATH="$HOME/.pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+fi
+
 if [ -d $HOME/.local/bin ] ; then
     PATH=$HOME/.local/bin:$PATH
+fi
+if [ -d $HOME/.local/scripts ] ; then
+    PATH=$HOME/.local/scripts:$PATH
+fi
+if [ -n "$BASH_VERSION" ]; then
+	bind '"\C-f":"tmux-sessionizer\n"'
+else
+	bindkey -s ^f "tmux-sessionizer\n"
 fi
 
 
@@ -52,7 +63,6 @@ alias p4merge='/Applications/p4merge.app/Contents/MacOS/p4merge'
 dconnect() { docker exec -it $@ /bin/bash; }
 
 # GO Setup
-export GOEXPERIMENT=rangefunc # Introduced go1.22
 if [ -d $HOME/go/ ] ; then
     export PATH="$HOME/go/bin:$PATH"
     # export GOROOT=$HOME/go
