@@ -85,3 +85,4 @@ export NVM_DIR="$HOME/.nvm"
 export PATH="/opt/homebrew/opt/node@20/bin:$PATH"
 
 eval "$(/opt/homebrew/bin/brew shellenv)"
+eval "$(golangci-lint completion zsh)"

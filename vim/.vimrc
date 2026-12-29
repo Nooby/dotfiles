@@ -19,13 +19,8 @@ Plug 'tomtom/tcomment_vim'
 Plug 'tpope/vim-fugitive', {'tag': '*'}
 " nerdtree
 Plug 'scrooloose/nerdtree', {'tag': '*'}
-" python-mode
-Plug 'python-mode/python-mode', {'tag': '*'}
-Plug 'davidhalter/jedi-vim'
 " Plug 'psf/black', { 'branch': 'stable' }
 Plug 'fisadev/vim-isort'
-" Terraform Completion and FMT
-Plug 'hashivim/vim-terraform'
 
 " Deoplete for NeoVim
 " if has('nvim')
@@ -42,8 +37,6 @@ Plug 'neoclide/coc.nvim', {'branch': 'release'}
 " Debuger Integration
 " Plug 'puremourning/vimspector', {'do': ':VimspectorInstall delve'}
 
-" syntastic
-Plug 'vim-syntastic/syntastic'
 " ultisnips
 Plug 'SirVer/ultisnips'
 Plug 'honza/vim-snippets'
@@ -54,11 +47,9 @@ Plug 'rainglow/vim'
 " Plug 'rakr/vim-colors-rakr'
 Plug 'liuchengxu/space-vim-dark'
 " vim-go
-Plug 'fatih/vim-go', { 'tag': '*', 'do': ':GoUpdateBinaries' }
+Plug 'fatih/vim-go', { 'do': ':GoUpdateBinaries' }
 " vim-polyglot
 Plug 'sheerun/vim-polyglot'
-" vim-yaml
-Plug 'mrk21/yaml-vim'
 " ALE
 " Plug 'w0rp/ale'
 " Language Server
@@ -69,15 +60,7 @@ Plug 'mrk21/yaml-vim'
 " python-language-server
 " Plug 'ryanolsonx/vim-lsp-python' " pip install python-language-server[all]
 " Plug 'neoclide/coc.nvim', {'tag': '*', 'do': './install.sh'}
-" Language support
-Plug 'chr4/nginx.vim'                          " nginx syntax highlighting
-Plug 'digitaltoad/vim-pug'                     " Pug syntax highlighting
-Plug 'kylef/apiblueprint.vim'                  " API Blueprint syntax highlighting
-Plug 'lifepillar/pgsql.vim'                    " PostgreSQL syntax highlighting
-Plug 'pangloss/vim-javascript'                 " JavaScript syntax highlighting
-Plug 'plasticboy/vim-markdown'                 " Markdown syntax highlighting
 Plug 'JamshedVesuna/vim-markdown-preview'      " Markdown preview
-Plug 'tpope/vim-cucumber'
 " Plug 'dhruvasagar/vim-table-mode'
 " Text Objects
 Plug 'tpope/vim-surround'
@@ -208,15 +191,6 @@ silent! helptags ALL
     " vnoremap <space> zf
 " }
 
-" Syntastic Settings {
-    let g:syntastic_always_populate_loc_list = 1
-    let g:syntastic_auto_loc_list = 0
-    let g:syntastic_check_on_open = 1
-    let g:syntastic_check_on_wq = 0
-    let g:syntastic_auto_jump = 0
-    let g:syntastic_mode_map = { 'mode': 'active'} " , 'passive_filetypes': ['go'] }
-" }
-
 " coc.nvim {
     let g:coc_global_extensions = [
                 \ 'coc-json', 'coc-go', 'coc-pyright', 'coc-solargraph', 'coc-snippets', 
@@ -265,24 +239,32 @@ silent! helptags ALL
     " <C-g>u breaks current undo, please make your own choice
     " inoremap <silent><expr> <CR> coc#pum#visible() ? coc#pum#confirm()
     "                               \: "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
+    " Use <C-y> to accept the suggestion
     inoremap <silent><script><expr> <C-y> <SID>accept_suggestion()
+    " Use <C-e> to dismiss the suggestion
     inoremap <silent><script><expr> <C-e> <SID>cancel_suggestion()
+    " Use <CR> to accept selected completion item or notify coc.nvim to format
     inoremap <silent><expr> <CR> "\<C-g>u\<CR>\<c-r>=coc#on_enter()\<CR>"
 
     " Use `[c` and `]c` to navigate diagnostics
     nmap <silent> [c <Plug>(coc-diagnostic-prev)
     nmap <silent> ]c <Plug>(coc-diagnostic-next)
 
-    " Remap keys for gotos
+    " Coc navigation
     nmap <silent> gd <Plug>(coc-definition)
-    let g:go_def_mapping_enabled = 0 " deactivate gd of vim-go in favour of coc's gd
-    au FileType go let b:coc_diagnostic_disable=1
+    nmap <silent> gD <Plug>(coc-declaration)
     nmap <silent> gt <Plug>(coc-type-definition)
     nmap <silent> gi <Plug>(coc-implementation)
-    nmap <silent> gr <Plug>(coc-references)
+    "nmap <silent> gr <Plug>(coc-references)
+    nmap <silent> <leader>r :<C-u>CocCommand fzf-preview.CocReferences<cr>
+    " Find symbol of current document
+    nmap <silent> <leader>o  :<C-u>CocCommand fzf-preview.CocOutline<cr>
+    " Search workspace symbols
+    nmap <silent> <leader>s  :<C-u>CocList -I symbols<cr>
 
     " Use U to show documentation in preview window
     nnoremap <silent> U :call <SID>show_documentation()<CR>
+    nnoremap <silent> K :call <SID>show_documentation()<CR>
 
     function! s:show_documentation()
       if (index(['vim','help'], &filetype) >= 0)
@@ -296,25 +278,22 @@ silent! helptags ALL
     autocmd CursorHold * silent call CocActionAsync('highlight')
 
     " Remap for rename current word
-    nmap <leader>r <Plug>(coc-rename)
+    nmap <C-r> <Plug>(coc-rename)
 
     nnoremap <silent> <C-p> :<C-u>CocCommand fzf-preview.ProjectFiles<cr>
     nnoremap <silent> <leader>b :<C-u>CocCommand fzf-preview.Buffers<cr>
 
     " Using CocList
     " Show all diagnostics
-    "nnoremap <silent> <leader>a  :<C-u>CocList diagnostics<cr>
-    nnoremap <silent> <leader>a  :<C-u>CocCommand fzf-preview.CocDiagnostics<cr>
-    nnoremap <silent> <leader>cr  :<C-u>CocCommand fzf-preview.CocReferences<cr>
+    nnoremap <silent> <leader>a  :<C-u>CocList diagnostics<cr>
+    "nnoremap <silent> <leader>a  :<C-u>CocCommand fzf-preview.CocDiagnostics<cr>
     " Manage extensions
-    "nnoremap <silent> <leader>e  :<C-u>CocList extensions<cr>
+    " nnoremap <silent> <leader>e  :<C-u>CocList extensions<cr>
     " Show commands
-    "nnoremap <silent> <leader>c  :<C-u>CocList commands<cr>
+    nnoremap <silent> <leader>c  :<C-u>CocList commands<cr>
     " Find symbol of current document
     nnoremap <silent> <leader>o  :<C-u>CocList outline<cr>
-    nnoremap <silent> <leader>co  :<C-u>CocCommand fzf-preview.CocOutline<cr>
-    " Search workspace symbols
-    nnoremap <silent> <leader>s  :<C-u>CocList -I symbols<cr>
+    "nnoremap <silent> <leader>co  :<C-u>CocCommand fzf-preview.CocOutline<cr>
     " Do default action for next item.
     nnoremap <silent> <leader>j  :<C-u>CocNext<CR>
     " Do default action for previous item.
@@ -322,7 +301,10 @@ silent! helptags ALL
     " Resume latest coc list
     "nnoremap <silent> <leader>p  :<C-u>CocListResume<CR>
     " Call CocAction to apply suggested refactoring
-    nnoremap <silent> <leader>ca :<C-u>CocAction<CR>
+    " nnoremap <silent> <leader>ca :<C-u>CocAction<CR>
+    nmap <leader>ca <Plug>(coc-codeaction-cursor)
+    vmap <leader>ca <Plug>(coc-codeaction-selected)
+    
 " }
 
 " Deoplete {
@@ -419,26 +401,9 @@ silent! helptags ALL
         " nmap <leader>gl :Gllog<CR>
         " nmap <leader>gb :Gblame<CR>
     " }
-    " Vim-go shortcuts {
-        " au FileType go nmap <buffer> <leader>r <Plug>(go-run)
-        " au FileType go nmap <buffer> <leader>b <Plug>(go-build)
-        " au FileType go nmap <buffer> <Leader>s <Plug>(go-implements)
-        " au FileType go nmap <buffer> <Leader>i <Plug>(go-info)
-        " au FileType go nmap <buffer> <Leader>r <Plug>(go-rename)
-        " au FileType go nmap <buffer> <Leader>dd <Plug>(go-describe)
-        au FileType go nmap <buffer> <Leader>gd <Plug>(go-def)
-        au FileType go nmap <buffer> <Leader>gt <Plug>(go-def-type)
-        au FileType go nmap <buffer> <Leader>gr <Plug>(go-referrers)
-        " au FileType go nmap <buffer> <Leader>ds <Plug>(go-def-split)
-        " au FileType go nmap <buffer> <Leader>dv <Plug>(go-def-vertical)
-        " au FileType go nmap <buffer> <Leader>l <Plug>(go-metalinter)
-        " au FileType go nmap <buffer> <Leader>f <Plug>(go-freevars)
-    " }
 " }
 
 " Language: GO {
-    au FileType go setlocal keywordprg=:GoDoc " Open help for word under cursor with K
-
     au FileType go set noexpandtab
     au FileType go set shiftwidth=4
     au FileType go set softtabstop=4
@@ -446,11 +411,19 @@ silent! helptags ALL
     au FileType go set foldmethod=syntax
     au FileType go set nolist
 
+    au FileType go nmap <buffer> <silent> gd <Plug>(go-def)
+    au FileType go nmap <buffer> <silent> gt <Plug>(go-def-type)
     au FileType go nmap <buffer> <Leader>p :GoDeclsDir<CR>
+    " Switch between implementation and its _test.go file in a vertical split.
     au FileType go nmap <buffer> <leader>ta <Plug>(go-alternate-vertical)
+    au FileType go nnoremap <buffer> <silent> <leader>tt :GoTest<CR>
+    au FileType go nnoremap <buffer> <silent> <leader>tf :GoTestFunc<CR>
     au FileType go nmap <buffer> <leader>tc <Plug>(go-coverage-toggle)
 
-    let g:go_def_mode='gopls'
+    " Use vim-go for definition navigation and Coc for other features.
+    let g:go_gopls_enabled = 1
+    let g:go_def_mapping_enabled = 0
+    let g:go_doc_keywordprg_enabled = 0
     let g:go_highlight_functions = 1
     let g:go_highlight_methods = 1
     let g:go_highlight_fields = 1
@@ -460,18 +433,32 @@ silent! helptags ALL
     let g:go_highlight_structs = 1
     let g:go_auto_type_info = 0
     let g:go_highlight_extra_types = 1
+    let g:go_metalinter_autosave = 1
     let g:go_metalinter_command = "golangci-lint"
+    " vim-go uses the removed --deadline flag; leave timeout handling to golangci-lint.
+    let g:go_metalinter_deadline = ""
+    let g:go_metalinter_autosave_enabled = [
+                \ 'govet', 'errcheck', 'staticcheck', 'ineffassign', 'unused',
+                \ 'asciicheck', 'copyloopvar', 'decorder', 'dupl', 'embeddedstructfieldcheck', 
+                \ 'funcorder', 'godoclint', 'godox', 'intrange', 'iotamixing', 'lll', 'nolintlint', 'wsl_v5' ]
+    let g:go_metalinter_enabled = [ 
+                \ 'exhaustive', 'modernize', 'perfsprint', 'gosec',
+                \ 'govet', 'errcheck', 'staticcheck', 'ineffassign', 'unused',
+                \ 'asciicheck', 'copyloopvar', 'decorder', 'dupl', 'embeddedstructfieldcheck', 
+                \ 'funcorder', 'godoclint', 'godox', 'intrange', 'iotamixing', 'lll', 'nolintlint', 'wsl_v5' ]
+
     " Run goimports when running gofmt
     let g:go_fmt_command = "goimports"
-    " Fix for location list when vim-go is used together with Syntastic
-    let g:go_list_type = "quickfix"
+    let g:go_imports_mode = "goimports"
+    let g:go_fmt_autosave = 1
+    let g:go_imports_autosave = 1
+    "let g:go_list_type = ''
+    let g:go_list_type = 'quickfix'
     " Set whether the JSON tags should be snakecase or camelcase.
     let g:go_addtags_transform = "snakecase"
 
     " Add the failing test name to the output of :GoTest
     let g:go_test_show_name = 1
-
-    let g:syntastic_go_checkers = ['golangci_lint'] ", 'golint', 'govet', 'errcheck']
 
     " au FileType go nmap <buffer> <leader>db :GoDebugBreakpoint<CR>
     " au FileType go nmap <buffer> <leader>dn :GoDebugStep<CR>
@@ -494,39 +481,39 @@ silent! helptags ALL
     \ }
     let g:go_debug_preserve_layout = 1
 
-    let g:vimspector_configurations = {
-        \   "run_vimrc": {
-        \       "adapter": "delve",
-        \       "filetypes": [ "go" ],
-        \       "configuration": {
-        \           "request": "launch",
-        \           "program": "${fileDirname}",
-        \           "mode": "debug"
-        \   }}}
+    " let g:vimspector_configurations = {
+    "     \   "run_vimrc": {
+    "     \       "adapter": "delve",
+    "     \       "filetypes": [ "go" ],
+    "     \       "configuration": {
+    "     \           "request": "launch",
+    "     \           "program": "${fileDirname}",
+    "     \           "mode": "debug"
+    "     \   }}}
 " }
 
 " Debugger Integration {
-    let g:vimspector_enable_mappings = 'HUMAN'
-    nmap <Leader>db <Plug>VimspectorBreakpoints
-
-    function! CustomPickProcess( ... ) abort
-      let ps = 'ps aux'
-
-      let line_selected = fzf#run( {
-          \ 'source': ps,
-          \ 'options': '--header-lines=1  '
-          \          . '--prompt="Select Process: " '
-          \ ,
-          \
-          \ } )[ 0 ]
-      if empty( line_selected)
-        return 0
-      endif
-      let pid = split( line_selected )[ 1 ]
-      return str2nr( pid )
-    endfunction
-
-    let g:vimspector_custom_process_picker_func = 'CustomPickProcess'
+    " let g:vimspector_enable_mappings = 'HUMAN'
+    " nmap <Leader>db <Plug>VimspectorBreakpoints
+    "
+    " function! CustomPickProcess( ... ) abort
+    "   let ps = 'ps aux'
+    "
+    "   let line_selected = fzf#run( {
+    "       \ 'source': ps,
+    "       \ 'options': '--header-lines=1  '
+    "       \          . '--prompt="Select Process: " '
+    "       \ ,
+    "       \
+    "       \ } )[ 0 ]
+    "   if empty( line_selected)
+    "     return 0
+    "   endif
+    "   let pid = split( line_selected )[ 1 ]
+    "   return str2nr( pid )
+    " endfunction
+    "
+    " let g:vimspector_custom_process_picker_func = 'CustomPickProcess'
 " }
 
 " Language: yaml {
@@ -627,24 +614,6 @@ silent! helptags ALL
 "            \ })
 "      autocmd FileType python setlocal omnifunc=lsp#complete
 "    endif
-    let g:jedi#completions_enabled = 0
-    let g:jedi#usages_command = "<leader>cu"
-    let g:jedi#goto_command = ""
-    let g:jedi#goto_assignments_command = "<leader>jg"
-    let g:jedi#goto_definitions_command = "<leader>jd"
-    let g:jedi#rename_command = ""
-    let g:syntastic_python_checkers = ['mypy', 'flake8', 'pylint'] " ['flake8', 'pylint', 'pyflakes', 'pep8']
-    let g:syntastic_python_python_exec = 'python3'
-    let g:pymode_indent = 1
-    let g:pymode_motion = 1
-    let g:pymode_python = 'python3'
-    let g:pymode_syntax_all = 1
-    let g:pymode_syntax_print_as_function = 1
-    let g:pymode_lint = 0
-    let g:pymode_rope_completion = 0
-    let g:pymode_run = 0
-    let g:pymode_breakpoint = 1
-    let g:pymode_breakpoint_bind = "<leader>pb"
     au FileType python set expandtab
     au FileType python set shiftwidth=4
     au FileType python set softtabstop=4

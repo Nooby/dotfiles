@@ -22,11 +22,11 @@
     "ltex.disabledRules": {
         "en-US": [
             "WHITESPACE_RULE",
-            "DASH_RULE",
+            "DASH_RULE"
         ],
         "de-DE": [
             "WHITESPACE_RULE",
-            "DASH_RULE",
+            "DASH_RULE"
         ]
     }
 }
